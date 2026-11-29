@@ -2709,13 +2709,13 @@ const Weekly = (() => {
   const storeReports = () => {
     const today = new Date();
     const currentMonday = mondayOf(today);
-    const latestMonday = today.getDay() === 0 ? currentMonday : addDays(currentMonday, -7);
+    const latestMonday = addDays(currentMonday, -7);
     const firstMonday = addDays(latestMonday, -35);
     const reports = DB.get('weeklyReports');
     const byKey = new Map(reports.map(r => [r.key, r]));
     for (let cursor = new Date(firstMonday); cursor <= latestMonday; cursor = addDays(cursor, 7)) {
       const key = keyOf(cursor);
-      if (key === keyOf(currentMonday) && today.getDay() === 0) byKey.set(key, buildReport(cursor));\n      else if (!byKey.has(key)) byKey.set(key, buildReport(cursor));
+      if (!byKey.has(key)) byKey.set(key, buildReport(cursor));
     }
     const kept = Array.from(byKey.values())
       .filter(r => parseKey(r.start) >= firstMonday && parseKey(r.start) <= latestMonday)
@@ -2792,7 +2792,7 @@ const Nav = {
     
     const addBtn = UI.$('navAdd');
     if (addBtn) {
-      if (tab === 'settings' || tab === 'flux' || tab === 'stats' || tab === 'weekly') {
+      if (tab === 'settings' || tab === 'flux' || tab === 'stats') {
         addBtn.classList.add('hidden');
       } else {
         addBtn.classList.remove('hidden');
